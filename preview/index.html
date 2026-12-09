@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Roomtop preview: the launcher in a fake room, in your browser. SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roomtop preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="world"></div>
+  <div id="tint"></div>
+</div>
+
+<div id="hud">
+  <div id="hud-left">
+    <strong>Roomtop preview</strong>
+    <select id="room-select" title="Room"></select>
+  </div>
+  <div id="hud-help">Drag empty space to look · WASD to walk · drag the bar under a window to move it (scroll while dragging to push or pull) · corner to resize · <kbd>Tab</kbd> palm menu · <kbd>H</kbd> home · <kbd>Esc</kbd> leave cinema</div>
+</div>
+
+<button id="palm-button" title="Palm menu (Tab)">✋</button>
+<div id="palm-menu" class="hidden" role="menu"></div>
+
+<div id="toasts"></div>
+<div id="dialog" class="hidden"><div class="dialog-card"><p id="dialog-text"></p><div class="row"><button id="dialog-no">Don't allow</button><button id="dialog-yes" class="primary">Allow</button></div></div></div>
+
+<script src="math.js"></script>
+<script src="preview.js"></script>
+</body>
+</html>
