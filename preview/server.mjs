@@ -68,7 +68,7 @@ export function loadPlugins(dirs) {
   return plugins;
 }
 
-export function createPreviewServer({ port, extraPluginDirs = [] }) {
+export function createPreviewServer({ port, extraPluginDirs = [], watchFiles = true }) {
   // The system plugin browser needs launcher-only rights, so the preview leaves it out.
   const searchDirs = [join(PLUGINS_DIR, 'builtin'), join(PLUGINS_DIR, 'starter-kit'), ...extraPluginDirs];
   let plugins = loadPlugins(findPluginDirs(searchDirs));
@@ -140,9 +140,17 @@ export function createPreviewServer({ port, extraPluginDirs = [] }) {
       for (const c of clients) c.write('data: plugins-changed\n\n');
     }, 150);
   };
-  for (const d of searchDirs) {
-    try { if (existsSync(d)) watch(d, { recursive: true }, onChange); } catch { /* no recursive watch here */ }
+  const watchers = [];
+  if (watchFiles) {
+    for (const d of searchDirs) {
+      try { if (existsSync(d)) watchers.push(watch(d, { recursive: true }, onChange)); } catch { /* no recursive watch here */ }
+    }
   }
+  server.on('close', () => {
+    clearTimeout(timer);
+    for (const w of watchers) w.close();
+    for (const c of clients) c.end();
+  });
 
   return server;
 }

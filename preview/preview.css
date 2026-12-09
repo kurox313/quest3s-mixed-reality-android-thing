@@ -2,7 +2,7 @@
 :root {
   --sp-background: rgba(28, 28, 34, 0.55); --sp-surface: rgba(255, 255, 255, 0.08); --sp-surface-strong: rgba(255, 255, 255, 0.16);
   --sp-text: #f5f5f7; --sp-text-muted: rgba(245, 245, 247, 0.62); --sp-accent: #6aa9ff; --sp-accent-text: #0b1220;
-  --sp-radius: 28px; --sp-font: system-ui, sans-serif; --room-opacity: 1;
+  --sp-radius: 28px; --sp-font: system-ui, sans-serif; --room-opacity: 1; --room-tint: transparent;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c10; font-family: system-ui, sans-serif; color: #f5f5f7; }
@@ -11,10 +11,10 @@ button { font: inherit; cursor: pointer; }
 #viewport { position: fixed; inset: 0; overflow: hidden; perspective-origin: 50% 50%; cursor: grab; touch-action: none; }
 body.looking #viewport { cursor: grabbing; }
 #world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
-#tint { position: absolute; inset: 0; pointer-events: none; transition: background 0.6s; }
 
 /* ---- room */
 .surface { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: visible; opacity: var(--room-opacity); transition: opacity 0.6s; }
+.surface::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--room-tint); transition: background 0.6s; pointer-events: none; }
 .wall { background-image: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.10) 85%, rgba(0,0,0,0.25) 100%); }
 .side-wall { filter: brightness(0.9); }
 .ceiling { background: #ece9e4; filter: brightness(0.82); }

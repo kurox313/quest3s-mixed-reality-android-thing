@@ -6,8 +6,8 @@
   'use strict';
   var M = window.RoomMath, S = M.PX_PER_METER, V = M.v;
   var $ = function (id) { return document.getElementById(id); };
-  var viewport = $('viewport'), world = $('world'), tint = $('tint');
-  var FOV = 80, EYE = 1.6, WALK = 1.6; // degrees, meters, meters per second
+  var viewport = $('viewport'), world = $('world');
+  var FOV = 90, EYE = 1.6, WALK = 1.6; // degrees, meters, meters per second
   var KEY = 'roomtop-preview:';
 
   // ---------------------------------------------------------------- rooms
@@ -185,6 +185,18 @@
     q.y = y == null ? cam.pos.y - 0.05 : y;
     return M.clampToRoom(q, room, 0.2);
   }
+  /** New windows go on an arc around you, beside the home window instead of on top of it. */
+  var SLOTS = [1, -1, 2, -2, 3, -3, 0];
+  function freeSpot(win) {
+    for (var i = 0; i < SLOTS.length; i++) {
+      var B = M.basis(cam.yaw - SLOTS[i] * 0.6, 0);
+      var q = M.clampToRoom(V(cam.pos.x + B.f.x * 1.2, cam.pos.y - 0.1, cam.pos.z + B.f.z * 1.2), room, 0.2);
+      var taken = false;
+      windows.forEach(function (o) { if (M.len(M.sub(o.q, q)) < Math.max(0.3, (o.w + win.w) / 2 - 0.05)) taken = true; });
+      if (!taken) return q;
+    }
+    return M.add(inFront(1.0), V(0, 0.05 * (windows.size % 5), 0));
+  }
   function contribution(plugin, kind, cid) {
     var c = plugin.manifest.contributes || {};
     if (kind === 'background') return { entry: plugin.manifest.background, size: { width: 0.4, height: 0.3 } };
@@ -195,7 +207,7 @@
   function openWindow(opts) {
     var wid = 'w' + nextWid++;
     var win = Object.assign({ wid: wid, w: 0.8, h: 0.6 }, opts);
-    if (!win.q) { win.q = inFront(1.3); win.q = M.add(win.q, V((windows.size % 3 - 1) * 0.15, 0, 0)); }
+    if (!win.q) win.q = freeSpot(win);
     if (win.ry == null) win.ry = M.faceYaw(win.q, cam.pos);
 
     var e = el('div', 'win');
@@ -474,7 +486,7 @@
     win.frame = f;
     win.visible = true;
     win.body.appendChild(f);
-    f.addEventListener('load', function () { frames.set(f.contentWindow, win); });
+    f.addEventListener('load', function () { win.loaded = true; frames.set(f.contentWindow, win); });
     // contentWindow exists right away for a same-document iframe; register early too.
     setTimeout(function () { if (f.contentWindow) frames.set(f.contentWindow, win); }, 0);
   }
@@ -490,7 +502,10 @@
     return win;
   }
 
-  function post(win, msg) { if (win.frame && win.frame.contentWindow) win.frame.contentWindow.postMessage({ __spatial: msg }, win.plugin.origin); }
+  function post(win, msg) {
+    // Before the plugin page has loaded, the frame still holds a blank page from our own origin.
+    if (win.loaded && win.frame && win.frame.contentWindow) win.frame.contentWindow.postMessage({ __spatial: msg }, win.plugin.origin);
+  }
   function sendEvent(win, name, data) { post(win, { v: 1, type: 'event', name: name, data: data }); }
   function pluginViews(p) {
     var out = [];
@@ -588,6 +603,7 @@
     if (!msg || msg.type !== 'call') return;
     var win = frames.get(e.source);
     if (!win || e.origin !== win.plugin.origin) return;
+    win.loaded = true; // a call from the plugin page means it is there, even before its load event
     var reply = { v: 1, type: 'result', id: msg.id };
     Promise.resolve().then(function () {
       var fn = methods[msg.method];
@@ -606,7 +622,8 @@
     var m = settings.mood && moods[settings.mood];
     var color = m ? m.tint : 'transparent', pass = m ? (m.passthrough == null ? 1 : m.passthrough) : 1;
     if (cinema) { color = '#000000b8'; pass = Math.min(pass, 0.6); }
-    tint.style.background = color;
+    // Moods tint the room (passthrough on the headset), never the windows.
+    document.documentElement.style.setProperty('--room-tint', color);
     document.documentElement.style.setProperty('--room-opacity', String(pass));
   }
 
@@ -795,7 +812,7 @@
     var es = new EventSource('/api/events');
     es.onmessage = function () {
       loadPlugins().then(function () {
-        windows.forEach(function (w) { if (w.frame) { frames.delete(w.frame.contentWindow); w.frame.src = w.frame.src; setTimeout(function () { frames.set(w.frame.contentWindow, w); }, 0); } });
+        windows.forEach(function (w) { if (w.frame) { w.loaded = false; frames.delete(w.frame.contentWindow); w.frame.src = w.frame.src; setTimeout(function () { frames.set(w.frame.contentWindow, w); }, 0); } });
         refreshHomes();
       });
     };
