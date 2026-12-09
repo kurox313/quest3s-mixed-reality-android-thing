@@ -14,7 +14,6 @@ import com.meta.spatial.core.Lut
 import com.meta.spatial.core.Pose
 import com.meta.spatial.core.SpatialFeature
 import com.meta.spatial.core.Vector3
-import com.meta.spatial.isdk.IsdkFeature
 import com.meta.spatial.mruk.MRUKFeature
 import com.meta.spatial.runtime.ReferenceSpace
 import com.meta.spatial.toolkit.AppSystemActivity
@@ -72,10 +71,8 @@ class RoomtopActivity : AppSystemActivity(), Roomtop.Actions {
     private val mruk by lazy { MRUKFeature(this, systemManager) }
 
     override fun registerFeatures(): List<SpatialFeature> = listOf(
-        VRFeature(this),
         // Hands and controllers through Meta's Interaction SDK (poke, pinch, grab, resize handles).
-        // Without this feature the grab bars and resize corners are drawn but do nothing.
-        IsdkFeature(this, spatial, systemManager),
+        VRFeature(this),
         ComposeFeature(),
         mruk,
     )
