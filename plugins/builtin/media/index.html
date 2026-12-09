@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/__host/spatial-ui.css">
+  <script src="/__host/spatial-plugin.js"></script>
+  <style>
+    .sp-panel { flex-direction: row; align-items: center; padding: 18px 24px; }
+    .meta { flex: 1; min-width: 0; }
+    .title, .artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title { font-weight: 650; font-size: 1.1em; }
+    .bar { height: 6px; border-radius: 3px; background: var(--sp-surface-strong); margin-top: 10px; overflow: hidden; }
+    .bar div { height: 100%; width: 0; background: var(--sp-accent); }
+    .controls { display: flex; gap: 10px; }
+    .controls .sp-button { font-size: 1.2em; padding: 0; width: 72px; }
+    #empty { flex: 1; color: var(--sp-text-muted); }
+  </style>
+</head>
+<body>
+  <div class="sp-panel">
+    <div class="meta" id="meta" hidden>
+      <div class="title" id="title"></div>
+      <div class="artist sp-muted" id="artist"></div>
+      <div class="bar" id="bar"><div id="fill"></div></div>
+    </div>
+    <div id="empty">Nothing is playing.</div>
+    <div class="controls">
+      <button class="sp-button" id="prev" title="Previous">⏮</button>
+      <button class="sp-button sp-primary" id="play" title="Play or pause">▶</button>
+      <button class="sp-button" id="next" title="Next">⏭</button>
+    </div>
+  </div>
+  <script src="media.js"></script>
+</body>
+</html>

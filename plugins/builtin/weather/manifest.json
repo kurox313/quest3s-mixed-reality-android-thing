@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.weather",
+  "name": "Weather",
+  "version": "1.0.0",
+  "description": "Current weather and a 3-day forecast for a city you pick. Uses Open-Meteo, which needs no account and gets no location from your headset.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.svg",
+  "permissions": ["network:api.open-meteo.com", "network:geocoding-api.open-meteo.com"],
+  "contributes": {
+    "widgets": [
+      {
+        "id": "weather",
+        "name": "Weather",
+        "entry": "index.html",
+        "size": { "width": 0.42, "height": 0.32 },
+        "minSize": { "width": 0.3, "height": 0.24 },
+        "maxSize": { "width": 1.2, "height": 0.9 },
+        "placement": "wall"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+/* Your own styles. The --sp-* variables follow the user's theme. */
+.big {
+  font-size: 4em;
+  font-weight: 700;
+  color: var(--sp-accent);
+  font-variant-numeric: tabular-nums;
+}

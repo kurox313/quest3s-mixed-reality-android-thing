@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/__host/spatial-ui.css">
+  <script src="/__host/spatial-plugin.js"></script>
+  <style>
+    html, body { font-size: 5.6vmin; } /* everything scales when the widget is resized */
+    .sp-panel { align-items: center; justify-content: center; text-align: center; padding: 5vmin; gap: 3.5vmin; }
+    .ring { position: relative; width: 48vmin; height: 48vmin; flex: none; }
+    .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .track { stroke: var(--sp-surface-strong); }
+    .progress { stroke: var(--sp-accent); stroke-linecap: round; transition: stroke-dashoffset 250ms linear; }
+    .readout { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11vmin; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .done .readout { color: var(--sp-accent); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .presets, .controls { display: flex; gap: 2vmin; justify-content: center; }
+    .sp-button { min-height: 11vmin; min-width: 11vmin; padding: 0 3vmin; }
+    .presets .sp-button { background: var(--sp-surface); }
+  </style>
+</head>
+<body>
+  <div class="sp-panel" id="root">
+    <div class="ring">
+      <svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44" fill="none" stroke-width="6"/>
+        <circle id="arc" class="progress" cx="50" cy="50" r="44" fill="none" stroke-width="6" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg>
+      <div class="readout" id="readout">5:00</div>
+    </div>
+    <div class="presets" id="presets"></div>
+    <div class="controls">
+      <button id="minus" class="sp-button">−1</button>
+      <button id="start" class="sp-button sp-primary">Start</button>
+      <button id="plus" class="sp-button">+1</button>
+      <button id="reset" class="sp-button" title="Reset">↺</button>
+    </div>
+  </div>
+  <script src="timer.js"></script>
+</body>
+</html>

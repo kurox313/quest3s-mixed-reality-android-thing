@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.calculator",
+  "name": "Calculator",
+  "version": "1.0.0",
+  "description": "A calculator with big buttons, history and percent, made for hands and controllers.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.svg",
+  "optionalPermissions": ["clipboard.write"],
+  "contributes": {
+    "widgets": [
+      {
+        "id": "calculator",
+        "name": "Calculator",
+        "entry": "index.html",
+        "size": { "width": 0.36, "height": 0.5 },
+        "minSize": { "width": 0.3, "height": 0.42 },
+        "maxSize": { "width": 0.9, "height": 1.25 },
+        "placement": "table"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.timer",
+  "name": "Timer",
+  "version": "1.0.0",
+  "description": "Countdown timer with quick presets. It still rings if you look away or close the widget.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.svg",
+  "permissions": ["notifications"],
+  "contributes": {
+    "widgets": [
+      {
+        "id": "timer",
+        "name": "Timer",
+        "entry": "index.html",
+        "size": { "width": 0.36, "height": 0.36 },
+        "minSize": { "width": 0.28, "height": 0.28 },
+        "maxSize": { "width": 1, "height": 1 },
+        "placement": "table"
+      }
+    ]
+  }
+}

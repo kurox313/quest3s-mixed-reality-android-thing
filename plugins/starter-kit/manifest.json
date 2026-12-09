@@ -1,0 +1,38 @@
+{
+  "$schema": "https://raw.githubusercontent.com/kurox313/quest3s-mixed-reality-android-thing/main/plugins/schema/manifest.schema.json",
+  "manifestVersion": 1,
+  "id": "io.github.yourname.hello",
+  "name": "Hello",
+  "version": "1.0.0",
+  "description": "A tiny counter widget with a settings panel. Copy this folder to start your own plugin.",
+  "author": { "name": "Your name", "url": "https://github.com/yourname" },
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.svg",
+  "permissions": [],
+  "contributes": {
+    "widgets": [
+      {
+        "id": "counter",
+        "name": "Counter",
+        "description": "Tap to count. The number is saved.",
+        "entry": "widget.html",
+        "size": { "width": 0.3, "height": 0.3 },
+        "minSize": { "width": 0.2, "height": 0.2 },
+        "maxSize": { "width": 0.8, "height": 0.8 },
+        "placement": "float"
+      }
+    ],
+    "panels": [
+      {
+        "id": "settings",
+        "name": "Counter settings",
+        "entry": "settings.html",
+        "size": { "width": 0.5, "height": 0.4 },
+        "resizable": false
+      }
+    ],
+    "palmActions": [
+      { "id": "open-settings", "label": "Counter", "icon": "icon.svg", "opens": "settings" }
+    ]
+  }
+}

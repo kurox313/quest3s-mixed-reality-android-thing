@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/__host/spatial-ui.css">
+  <script src="/__host/spatial-plugin.js"></script>
+  <link rel="stylesheet" href="weather.css">
+</head>
+<body>
+  <div class="sp-panel" id="root">
+    <section id="view-weather" hidden>
+      <div class="sp-row top">
+        <div class="sp-grow">
+          <div id="place" class="sp-muted"></div>
+          <div class="now"><span id="icon" class="emoji"></span><span id="temp"></span></div>
+          <div id="desc" class="sp-muted"></div>
+        </div>
+        <div class="tools">
+          <button id="unit" class="sp-button" title="Switch units"></button>
+          <button id="change" class="sp-button" title="Change city">⚙</button>
+        </div>
+      </div>
+      <div id="days" class="days"></div>
+      <div id="updated" class="sp-muted small"></div>
+    </section>
+
+    <section id="view-search" hidden>
+      <h1 class="sp-title">Pick a city</h1>
+      <form id="search-form" class="sp-row">
+        <input id="q" class="sp-input" placeholder="City name" autocomplete="off" maxlength="60">
+        <button class="sp-button sp-primary">Search</button>
+      </form>
+      <div id="results" class="sp-scroll results"></div>
+    </section>
+
+    <section id="view-error" hidden class="sp-center grow">
+      <div>
+        <p id="error-text"></p>
+        <button id="retry" class="sp-button sp-primary">Try again</button>
+      </div>
+    </section>
+  </div>
+  <script src="weather.js"></script>
+</body>
+</html>
