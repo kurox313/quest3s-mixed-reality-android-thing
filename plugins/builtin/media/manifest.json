@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.media",
+  "name": "Media controls",
+  "version": "1.0.0",
+  "description": "Play, pause and skip whatever is playing on the headset, from anywhere in your room.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.png",
+  "permissions": ["media.control"],
+  "contributes": {
+    "widgets": [
+      {
+        "id": "media",
+        "name": "Media controls",
+        "entry": "index.html",
+        "size": { "width": 0.5, "height": 0.2 },
+        "minSize": { "width": 0.4, "height": 0.16 },
+        "maxSize": { "width": 1.2, "height": 0.5 },
+        "placement": "float"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.clock",
+  "name": "Clock",
+  "version": "1.0.0",
+  "description": "Analog or digital clock. Tap to switch style; each clock you place remembers its own.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.png",
+  "contributes": {
+    "widgets": [
+      {
+        "id": "clock",
+        "name": "Clock",
+        "entry": "index.html",
+        "size": { "width": 0.32, "height": 0.32 },
+        "minSize": { "width": 0.15, "height": 0.15 },
+        "maxSize": { "width": 1.5, "height": 1.5 },
+        "placement": "wall",
+        "transparent": true
+      }
+    ]
+  }
+}

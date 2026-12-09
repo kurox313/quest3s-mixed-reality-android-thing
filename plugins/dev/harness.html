@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Plugin dev harness: a fake launcher for testing plugins on a computer. SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plugin dev harness</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/__harness/harness.css">
+</head>
+<body>
+<aside id="side">
+  <h1 id="plugin-name">Loading…</h1>
+  <p id="plugin-meta" class="muted"></p>
+  <div id="problems"></div>
+
+  <h2>Open</h2>
+  <div id="contribs"></div>
+
+  <h2>Theme</h2>
+  <div class="row">
+    <select id="theme"></select>
+  </div>
+
+  <h2>Simulate</h2>
+  <div class="row wrap">
+    <button id="toggle-visible">Hide views</button>
+    <button id="media-toggle">Media: playing</button>
+  </div>
+  <div id="commands" class="row wrap"></div>
+
+  <h2>Permissions</h2>
+  <p class="muted small">Untick to test how your plugin copes when the user says no.</p>
+  <div id="perms"></div>
+
+  <h2>Storage <button id="clear-storage" class="small-btn">clear</button></h2>
+  <pre id="storage"></pre>
+
+  <h2>Bridge log</h2>
+  <pre id="log"></pre>
+</aside>
+<main id="stage">
+  <div id="scale-note" class="muted small">1 meter = 1000 px, same as in the headset. Scroll to see large panels.</div>
+  <div id="views"></div>
+</main>
+<script src="/__harness/harness.js"></script>
+</body>
+</html>

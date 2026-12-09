@@ -1,0 +1,29 @@
+name: Plugins
+
+on:
+  pull_request:
+    paths: ["plugins/**", "community/**", "docs/plugins/**", "pluginhost/**", ".github/workflows/plugins.yml"]
+  push:
+    branches: [main]
+    paths: ["plugins/**", "community/**", "pluginhost/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Tool tests
+        run: node --test plugins/tools/test/*.test.mjs
+      - name: Validate built-in plugins and the starter kit
+        run: |
+          node plugins/tools/spk.mjs validate --allow-reserved plugins/builtin/* plugins/system/*
+          node plugins/tools/spk.mjs validate plugins/starter-kit
+      - name: Check the community list
+        run: node plugins/tools/spk.mjs check-index community/index.json

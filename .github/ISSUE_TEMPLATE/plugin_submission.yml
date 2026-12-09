@@ -1,0 +1,35 @@
+name: Plugin submission
+description: Share a plugin you made so it can be listed for everyone
+labels: [plugin]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Plugin name
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Where is the code?
+      description: A public repository or release link
+    validations:
+      required: true
+  - type: textarea
+    id: does
+    attributes:
+      label: What does it do?
+    validations:
+      required: true
+  - type: textarea
+    id: permissions
+    attributes:
+      label: What does it need access to?
+      description: Network, storage, and so on. Plugins run sandboxed.
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License
+      options:
+        - label: My plugin's license lets others use and share it
+          required: true

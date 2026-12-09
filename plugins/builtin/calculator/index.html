@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/__host/spatial-ui.css">
+  <script src="/__host/spatial-plugin.js"></script>
+  <script src="engine.js"></script>
+  <style>
+    .sp-panel { padding: 22px; gap: 12px; }
+    .display { padding: 4px 12px; text-align: right; flex: none; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+    #hist { color: var(--sp-text-muted); font-size: .75em; max-height: 3.4em; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+    #hist div { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #expr { color: var(--sp-text-muted); font-size: .9em; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; }
+    #out { font-size: 2.6em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    #out.error { font-size: 1.2em; color: var(--sp-danger); }
+    .keys { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 10px; }
+    .keys .sp-button { min-width: 0; min-height: 0; padding: 0; font-size: 1.2em; border-radius: 22px; }
+    .op { background: var(--sp-accent) !important; color: var(--sp-accent-text) !important; }
+    .fn { background: var(--sp-surface) !important; }
+  </style>
+</head>
+<body>
+  <div class="sp-panel">
+    <div class="display">
+      <div id="hist" title="Tap a line to reuse its result"></div>
+      <div id="expr"></div>
+      <div id="out">0</div>
+    </div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <script src="calculator.js"></script>
+</body>
+</html>

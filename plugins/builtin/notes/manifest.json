@@ -1,0 +1,25 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.notes",
+  "name": "Notes",
+  "version": "1.0.0",
+  "description": "Sticky notes you can leave around your room. Each note keeps its own text and color.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.png",
+  "optionalPermissions": ["clipboard.write"],
+  "contributes": {
+    "widgets": [
+      {
+        "id": "note",
+        "name": "Sticky note",
+        "entry": "index.html",
+        "size": { "width": 0.32, "height": 0.32 },
+        "minSize": { "width": 0.2, "height": 0.2 },
+        "maxSize": { "width": 1.2, "height": 1.2 },
+        "placement": "wall",
+        "transparent": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea for Roomtop
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What do you want to do in the headset?
+      description: Describe the moment where this would help.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+  - type: checkboxes
+    id: plugin
+    attributes:
+      label: Could this be a plugin?
+      options:
+        - label: This could be a community plugin instead of a built-in feature

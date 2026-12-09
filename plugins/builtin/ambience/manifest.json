@@ -1,0 +1,17 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.ambience",
+  "name": "Room moods",
+  "version": "1.0.0",
+  "description": "Light passthrough moods: dim the room for movies, warm it up in the evening, or fade it out to focus. No downloads needed.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.png",
+  "contributes": {
+    "environments": [
+      { "id": "cinema", "name": "Cinema", "tint": "#000000b0", "passthrough": 1 },
+      { "id": "warm", "name": "Warm evening", "tint": "#ff8a2a40", "passthrough": 1 },
+      { "id": "focus", "name": "Focus", "tint": "#0b0d14e6", "passthrough": 0.35 }
+    ]
+  }
+}
