@@ -37,7 +37,6 @@ class ChromeFrame(
             background = GradientDrawable().apply {
                 cornerRadius = dp(28f)
                 setColor(glassColor(glassAlpha))
-                setStroke(dp(1.5f).toInt(), Color.argb(70, 255, 255, 255))
             }
             clipToOutline = true
             addView(content, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))

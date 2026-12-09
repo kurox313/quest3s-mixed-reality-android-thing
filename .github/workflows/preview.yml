@@ -1,0 +1,23 @@
+name: Preview
+
+on:
+  pull_request:
+    paths: ["preview/**", "plugins/sdk/**", "plugins/tools/**", ".github/workflows/preview.yml"]
+  push:
+    branches: [main]
+    paths: ["preview/**", "plugins/sdk/**", "plugins/tools/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Preview tests
+        run: node --test preview/test/*.test.mjs

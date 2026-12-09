@@ -1,6 +1,7 @@
 package io.github.kurox313.roomtop
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
@@ -224,6 +225,12 @@ class RoomtopActivity : AppSystemActivity(), Roomtop.Actions {
 
     override fun openWebsite(url: String, title: String) {
         panels.openPanel(webSpec(WebPanelView.toUrl(url), title))
+    }
+
+    /** Debug builds only: `adb shell am start -n <roomtop>/.RoomtopActivity --es debug_launch <package>` tests app launching without the headset on. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (BuildConfig.DEBUG) intent.getStringExtra("debug_launch")?.let { launchApp(it) }
     }
 
     override fun launchApp(packageName: String) {

@@ -50,6 +50,11 @@ up your room, tap "Scan your room" on the home window.
 
 From a terminal: `./gradlew assembleDebug` builds `app/build/outputs/apk/debug/app-debug.apk`.
 
+## Try it without a headset
+
+`node preview/server.mjs`, then open <http://localhost:5180>: the launcher and all plugins in a
+pretend room in your browser. See [preview/README.md](preview/README.md).
+
 ## Contributing
 
 Bug reports, ideas, code and plugins are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

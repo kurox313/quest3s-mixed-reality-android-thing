@@ -8,16 +8,8 @@ import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
 import com.meta.spatial.core.Vector2
 import com.meta.spatial.core.Vector3
-import com.meta.spatial.isdk.IsdkGrabState
-import com.meta.spatial.isdk.IsdkGrabbable
-import com.meta.spatial.isdk.IsdkPanelDimensions
-import com.meta.spatial.isdk.IsdkPanelGrabHandle
-import com.meta.spatial.isdk.IsdkPanelResize
-import com.meta.spatial.isdk.ResizeMode
 import com.meta.spatial.toolkit.AppSystemActivity
 import com.meta.spatial.toolkit.DpPerMeterDisplayOptions
-import com.meta.spatial.toolkit.Grabbable
-import com.meta.spatial.toolkit.GrabbableType
 import com.meta.spatial.toolkit.Panel
 import com.meta.spatial.toolkit.PanelDimensions
 import com.meta.spatial.toolkit.QuadShapeOptions
@@ -73,6 +65,13 @@ class PanelManager(
     private var lastSaveNs = 0L
     private var lastTickNs = 0L
 
+    private val grip = GripMover(
+        windows = { instances.values },
+        headPose = headPose,
+        resize = { id, w, h -> if (instances[id]?.spec?.resizable == true) resizePanel(id, w, h) },
+        onReleased = { onReleased(it) },
+    )
+
     /** Called for windows that were open before a room or profile switch. */
     var onLayoutLoaded: (() -> Unit)? = null
 
@@ -87,7 +86,6 @@ class PanelManager(
         var frame: ChromeFrame? = null
         override var isAsleep = false
         var outOfViewSinceNs = 0L
-        var wasGrabbed = false
         var savedBeforeCinema: Pose? = null
 
         override fun close() = closePanel(id)
@@ -182,18 +180,9 @@ class PanelManager(
             Transform(pose),
             Visible(true),
         )
-        if (spec.movable) {
-            components += Grabbable(true, GrabbableType.PIVOT_Y)
-            components += IsdkPanelGrabHandle()
-            if (spec.resizable) {
-                components += IsdkPanelResize(
-                    true,
-                    ResizeMode.Relayout,
-                    Vector2(MIN_SIZE, MIN_SIZE * 0.6f),
-                    Vector2(MAX_SIZE, MAX_SIZE * 0.75f),
-                )
-            }
-        }
+        // Windows are moved with GripMover (point and hold grip), not the SDK's grab bar. Leaving
+        // out IsdkGrabbable and IsdkPanelResize matters: with either one the SDK adds its grab
+        // handle, which draws a border and bar around the window.
         // The instance must exist before the entity is created, because the SDK asks for its
         // size and content right away.
         val entity = Entity.create()
@@ -228,6 +217,7 @@ class PanelManager(
         val inst = instances.remove(id) ?: return
         if (_cinema.value == id) exitCinema()
         byEntity.remove(inst.entity.id)
+        grip.forget(inst)
         (inst.content as? SleepAware)?.onPanelSleep()
         (inst.content as? Closeable)?.onPanelClosed()
         inst.entity.destroy()
@@ -362,17 +352,15 @@ class PanelManager(
 
     /** Runs every frame from [io.github.kurox313.roomtop.systems.RoomtopSystem]; does real work ~8 times a second. */
     fun tick(nowNs: Long) {
+        // Dragging runs every frame so the window keeps up with your hand.
+        grip.update(nowNs)
         if (nowNs - lastTickNs < TICK_NS) return
         lastTickNs = nowNs
         val head = headPose()
         val sleepAfterNs = settings().sleepAfterSeconds * 1_000_000_000L
 
         for (inst in instances.values) {
-            val grabbed = isGrabbed(inst.entity)
-            if (inst.wasGrabbed && !grabbed) onReleased(inst)
-            inst.wasGrabbed = grabbed
-
-            readSize(inst)
+            val grabbed = grip.isDragging(inst)
 
             // Sleep windows you are not looking at. Grabbed and cinema windows never sleep.
             val pos = inst.entity.tryGetComponent<Transform>()?.transform?.t ?: continue
@@ -387,24 +375,6 @@ class PanelManager(
         }
 
         if (dirty && nowNs - lastSaveNs > AUTOSAVE_NS) saveNow()
-    }
-
-    private fun isGrabbed(entity: Entity): Boolean {
-        val isdk = entity.tryGetComponent<IsdkGrabbable>()
-        if (isdk != null && isdk.grabState == IsdkGrabState.Grabbed) return true
-        return entity.tryGetComponent<Grabbable>()?.isGrabbed == true
-    }
-
-    private fun readSize(inst: Instance) {
-        val dims = inst.entity.tryGetComponent<IsdkPanelDimensions>()?.dimensions
-            ?: inst.entity.tryGetComponent<PanelDimensions>()?.dimensions
-            ?: return
-        if (dims.x <= 0f || dims.y <= 0f) return
-        if (kotlin.math.abs(dims.x - inst.widthMeters) > 0.005f || kotlin.math.abs(dims.y - inst.heightMeters) > 0.005f) {
-            inst.widthMeters = dims.x
-            inst.heightMeters = dims.y
-            markDirty()
-        }
     }
 
     private fun onReleased(inst: Instance) {
