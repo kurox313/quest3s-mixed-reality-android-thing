@@ -184,6 +184,10 @@ class PanelManager(
         )
         if (spec.movable) {
             components += Grabbable(true, GrabbableType.PIVOT_Y)
+            // The Interaction SDK needs both of these: IsdkGrabbable makes the window grabbable,
+            // IsdkPanelGrabHandle draws the bar you grab. Adding the handle alone leaves a bar that
+            // does nothing, because the SDK then skips adding its own grab components.
+            components += IsdkGrabbable()
             components += IsdkPanelGrabHandle()
             if (spec.resizable) {
                 components += IsdkPanelResize(
