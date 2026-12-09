@@ -1,11 +1,13 @@
 package io.github.kurox313.roomtop.apps
 
+import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.Log
@@ -63,8 +65,14 @@ class AppRepository(private val context: Context) {
     }
 
     /** Launches an app. Returns false if it could not be started. */
-    fun launch(packageName: String): Boolean {
-        val intent = pm.getLaunchIntentForPackage(packageName)
+    /**
+     * Launches an app. Phone apps (Netflix, Crunchyroll and so on) ask for a tall portrait window,
+     * which looks like a phone floating in the room; with [wideWindow] they open in a landscape,
+     * tablet sized window instead, the size Quest gives its own 2D apps.
+     */
+    fun launch(packageName: String, wideWindow: Boolean = true): Boolean {
+        val flat = pm.getLaunchIntentForPackage(packageName)
+        val intent = flat
             ?: pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(VR_CATEGORY).setPackage(packageName), 0)
                 .firstOrNull()?.let { info ->
                     Intent(Intent.ACTION_MAIN).addCategory(VR_CATEGORY)
@@ -72,7 +80,13 @@ class AppRepository(private val context: Context) {
                 }
             ?: return false
         return try {
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (flat != null && wideWindow) {
+                val options = ActivityOptions.makeBasic().setLaunchBounds(Rect(0, 0, WIDE_WIDTH, WIDE_HEIGHT))
+                context.startActivity(intent, options.toBundle())
+            } else {
+                context.startActivity(intent)
+            }
             true
         } catch (e: Exception) {
             Log.e(TAG, "Could not launch $packageName", e)
@@ -90,6 +104,9 @@ class AppRepository(private val context: Context) {
     }
 
     companion object {
+        /** Landscape window for phone apps, in px. Matches the Quest's own 2D app windows. */
+        const val WIDE_WIDTH = 1280
+        const val WIDE_HEIGHT = 800
         private const val TAG = "Roomtop"
         const val VR_CATEGORY = "com.oculus.intent.category.VR"
     }
