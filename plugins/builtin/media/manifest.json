@@ -6,7 +6,7 @@
   "description": "Play, pause and skip whatever is playing on the headset, from anywhere in your room.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "permissions": ["media.control"],
   "contributes": {
     "widgets": [

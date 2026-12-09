@@ -6,7 +6,7 @@
   "description": "Current weather and a 3-day forecast for a city you pick. Uses Open-Meteo, which needs no account and gets no location from your headset.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "permissions": ["network:api.open-meteo.com", "network:geocoding-api.open-meteo.com"],
   "contributes": {
     "widgets": [

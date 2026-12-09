@@ -6,7 +6,7 @@
   "description": "Sticky notes you can leave around your room. Each note keeps its own text and color.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "optionalPermissions": ["clipboard.write"],
   "contributes": {
     "widgets": [

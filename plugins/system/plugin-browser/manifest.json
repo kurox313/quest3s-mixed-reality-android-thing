@@ -6,7 +6,7 @@
   "description": "Find, install and manage community plugins, themes and room moods.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "contributes": {
     "panels": [
       {
@@ -19,7 +19,7 @@
       }
     ],
     "palmActions": [
-      { "id": "open", "label": "Plugins", "icon": "icon.svg", "opens": "browser" }
+      { "id": "open", "label": "Plugins", "icon": "icon.png", "opens": "browser" }
     ]
   }
 }

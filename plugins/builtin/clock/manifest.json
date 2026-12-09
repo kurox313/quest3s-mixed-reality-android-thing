@@ -6,7 +6,7 @@
   "description": "Analog or digital clock. Tap to switch style; each clock you place remembers its own.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "contributes": {
     "widgets": [
       {

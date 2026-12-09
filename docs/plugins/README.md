@@ -62,7 +62,7 @@ my-plugin/
   widget.html     a page per widget or panel
   widget.js
   style.css
-  icon.svg        shown in the plugin browser and the palm menu
+  icon.png        shown in the plugin browser and the palm menu
 ```
 
 Every page loads the SDK from the launcher, never from your folder:

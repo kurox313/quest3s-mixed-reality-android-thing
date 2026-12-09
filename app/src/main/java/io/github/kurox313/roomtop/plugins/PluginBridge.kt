@@ -3,6 +3,8 @@ package io.github.kurox313.roomtop.plugins
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
@@ -74,13 +76,20 @@ object PluginBridge {
         this.roomtop = roomtop
         val rt = PluginRuntime(activity, HostBridge(activity, host, roomtop))
         runtime = rt
+        LauncherExtensions.setBrowse { rt.openPluginBrowser() }
         rt.start()
         activity.application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             override fun onActivityResumed(a: Activity) { if (a === activity) rt.onResume() }
             override fun onActivityDestroyed(a: Activity) {
                 if (a !== activity) return
                 rt.destroy()
-                if (runtime === rt) runtime = null
+                if (runtime === rt) {
+                    runtime = null
+                    LauncherExtensions.setBrowse(null)
+                    LauncherExtensions.setPalmActions(emptyList())
+                    LauncherExtensions.setWidgets(emptyList())
+                    LauncherExtensions.setRoomMood(null)
+                }
                 activity.application.unregisterActivityLifecycleCallbacks(this)
             }
             override fun onActivityCreated(a: Activity, b: Bundle?) {}
@@ -141,13 +150,54 @@ object PluginBridge {
             pm.updatePayload(panelId, inst.spec.payload, title)
         }
 
+        override fun resizePanel(panelId: String, widthMeters: Float, heightMeters: Float): Boolean =
+            host.resizePanel(panelId, widthMeters, heightMeters)
+
         override fun panelSize(panelId: String): Pair<Float, Float>? = panels?.find(panelId)?.let { it.widthMeters to it.heightMeters }
 
         // ---- look
 
-        override fun applyEnvironment(environment: PluginEnvironment?) { _environment.value = environment }
-        override fun onPalmActionsChanged(actions: List<PluginPalmAction>) { _palmActions.value = actions }
-        override fun onWidgetsChanged() { _widgets.value = runtime?.widgets() ?: emptyList() }
+        override fun applyEnvironment(environment: PluginEnvironment?) {
+            _environment.value = environment
+            LauncherExtensions.setRoomMood(
+                environment?.let { LauncherExtensions.RoomMood(it.tintArgb ?: 0, it.passthrough) },
+            )
+        }
+
+        override fun onPalmActionsChanged(actions: List<PluginPalmAction>) {
+            _palmActions.value = actions
+            LauncherExtensions.setPalmActions(
+                actions.map { a ->
+                    LauncherExtensions.PalmAction(
+                        id = "${a.pluginId}/${a.actionId}",
+                        label = a.label,
+                        icon = a.iconPath?.let { path -> { icon(a.pluginId, path) } },
+                        onTap = { main.post { triggerPalmAction(a); roomtop.actions.hidePalmMenu() } },
+                    )
+                },
+            )
+        }
+
+        override fun onWidgetsChanged() {
+            val list = runtime?.widgets() ?: emptyList()
+            _widgets.value = list
+            LauncherExtensions.setWidgets(
+                list.map { w ->
+                    LauncherExtensions.Widget(
+                        id = "${w.pluginId}/${w.widgetId}",
+                        title = w.name,
+                        subtitle = if (w.name == w.pluginName) "" else w.pluginName,
+                        icon = w.iconPath?.let { path -> { icon(w.pluginId, path) } },
+                        onAdd = { main.post { addWidget(w.pluginId, w.widgetId) } },
+                    )
+                },
+            )
+        }
+
+        /** PNG and WebP icons decode here; SVG icons fall back to the launcher's generic icon. */
+        private fun icon(pluginId: String, path: String): Bitmap? =
+            if (path.endsWith(".svg")) null
+            else runCatching { runtime?.openFile(pluginId, path)?.use { BitmapFactory.decodeStream(it) } }.getOrNull()
 
         // ---- asking the user
 

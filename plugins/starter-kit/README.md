@@ -13,7 +13,7 @@ node plugins/tools/spk.mjs serve my-plugin   # opens it in a fake launcher in yo
 | `widget.html` + `widget.js` | The counter widget. Plain HTML and JavaScript, no build step. |
 | `settings.html` | A panel, opened from the palm menu button. |
 | `style.css` | Your styles. Use the `--sp-*` variables so you follow the user's theme. |
-| `icon.svg` | Shown in the plugin browser and on the palm menu. |
+| `icon.png` | Shown in the plugin browser and on the palm menu (PNG works everywhere; SVG only in the plugin browser). |
 
 Before you edit, change `id` in `manifest.json` to something that is yours,
 like `io.github.<your-github-name>.<plugin>` (lowercase letters and digits only).

@@ -7,7 +7,7 @@
   "description": "A tiny counter widget with a settings panel. Copy this folder to start your own plugin.",
   "author": { "name": "Your name", "url": "https://github.com/yourname" },
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "permissions": [],
   "contributes": {
     "widgets": [
@@ -32,7 +32,7 @@
       }
     ],
     "palmActions": [
-      { "id": "open-settings", "label": "Counter", "icon": "icon.svg", "opens": "settings" }
+      { "id": "open-settings", "label": "Counter", "icon": "icon.png", "opens": "settings" }
     ]
   }
 }

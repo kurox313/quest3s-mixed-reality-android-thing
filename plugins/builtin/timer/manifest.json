@@ -6,7 +6,7 @@
   "description": "Countdown timer with quick presets. It still rings if you look away or close the widget.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "permissions": ["notifications"],
   "contributes": {
     "widgets": [

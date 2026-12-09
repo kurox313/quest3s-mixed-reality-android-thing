@@ -6,7 +6,7 @@
   "description": "Four looks for every panel and widget. Themes are plain JSON: see this manifest to make your own.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "contributes": {
     "themes": [
       { "id": "midnight", "name": "Midnight", "mode": "dark", "tokens": {

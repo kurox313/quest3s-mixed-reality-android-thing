@@ -14,7 +14,7 @@ to get autocomplete in VS Code. `spk validate` and the launcher enforce exactly 
   "author": { "name": "Your name", "url": "https://github.com/yourname" },
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/yourname/pomodoro",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "minHostVersion": "0.1.0",
   "permissions": ["notifications"],
   "optionalPermissions": ["clipboard.write"],
@@ -41,7 +41,7 @@ to get autocomplete in VS Code. `spk validate` and the launcher enforce exactly 
 | `author` | no | A name, or `{ "name", "url" }` with an `https://` url. |
 | `license` | no | An SPDX id such as `MIT` or `GPL-3.0-or-later`. |
 | `homepage` | no | `https://` link. |
-| `icon` | no | `.png`, `.svg` or `.webp` in your folder, square, at most 64 KB. |
+| `icon` | no | `.png`, `.svg` or `.webp` in your folder, square, at most 64 KB. Use PNG (128×128): the palm menu and Home cannot draw SVG. |
 | `minHostVersion` | no | Lowest launcher version your plugin works with. Older launchers will not offer it. |
 | `permissions` | no | What the plugin needs to work. Shown before install. See [permissions.md](permissions.md). |
 | `optionalPermissions` | no | Asked for later with `spatial.permissions.request()`, only when needed. |
@@ -122,7 +122,7 @@ launcher, but not drawn yet, so for now build moods from tints.
 A button in the palm menu. Exactly one of:
 
 ```json
-{ "id": "open-settings", "label": "Pomodoro", "icon": "icon.svg", "opens": "settings" }
+{ "id": "open-settings", "label": "Pomodoro", "icon": "icon.png", "opens": "settings" }
 { "id": "quick", "label": "Quick timer", "command": "start-quick" }
 ```
 

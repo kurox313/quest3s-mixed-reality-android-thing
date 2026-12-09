@@ -6,7 +6,7 @@
   "description": "Light passthrough moods: dim the room for movies, warm it up in the evening, or fade it out to focus. No downloads needed.",
   "author": "Launcher team",
   "license": "GPL-3.0-or-later",
-  "icon": "icon.svg",
+  "icon": "icon.png",
   "contributes": {
     "environments": [
       { "id": "cinema", "name": "Cinema", "tint": "#000000b0", "passthrough": 1 },
