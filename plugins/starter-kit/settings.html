@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/__host/spatial-ui.css">
+  <script src="/__host/spatial-plugin.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <form class="sp-panel" id="form">
+    <h1 class="sp-title">Counter settings</h1>
+    <label class="sp-muted" for="label">What are you counting?</label>
+    <input id="label" class="sp-input" maxlength="20" autocomplete="off">
+    <div class="sp-row" style="margin-top:auto">
+      <span class="sp-grow"></span>
+      <button type="button" id="close" class="sp-button">Close</button>
+      <button class="sp-button sp-primary">Save</button>
+    </div>
+  </form>
+  <script>
+    (async () => {
+      await spatial.ready();
+      const input = document.getElementById('label');
+      input.value = await spatial.storage.get('label', 'taps');
+      document.getElementById('form').onsubmit = async (e) => {
+        e.preventDefault();
+        await spatial.storage.set('label', input.value.trim() || 'taps');
+        spatial.view.close();
+      };
+      document.getElementById('close').onclick = () => spatial.view.close();
+    })();
+  </script>
+</body>
+</html>

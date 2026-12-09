@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- The in-app plugin browser. It is a plugin itself, with the privileged
+     plugins.* API that only this built-in may use. SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/__host/spatial-ui.css">
+  <script src="/__host/spatial-plugin.js"></script>
+  <link rel="stylesheet" href="browser.css">
+</head>
+<body>
+  <div class="sp-panel shell">
+    <nav class="tabs" role="tablist">
+      <button class="tab" data-tab="discover" role="tab">Discover</button>
+      <button class="tab" data-tab="installed" role="tab">Installed</button>
+      <button class="tab" data-tab="look" role="tab">Look</button>
+      <button class="tab" data-tab="developer" role="tab" id="tab-dev" hidden>Developer</button>
+      <span class="sp-grow"></span>
+      <input id="filter" class="sp-input filter" placeholder="Search" autocomplete="off">
+    </nav>
+
+    <section id="discover" class="page sp-scroll">
+      <div id="discover-status" class="sp-muted"></div>
+      <div id="catalog" class="grid"></div>
+    </section>
+
+    <section id="installed" class="page sp-scroll" hidden>
+      <div id="installed-list" class="list"></div>
+      <label class="sp-row toggle dev-toggle"><input type="checkbox" id="dev-mode"> Developer mode: install your own plugins from a link and debug them from a computer</label>
+    </section>
+
+    <section id="look" class="page sp-scroll" hidden>
+      <h2>Theme</h2>
+      <div id="themes" class="swatches"></div>
+      <h2>Room mood</h2>
+      <div id="environments" class="swatches"></div>
+    </section>
+
+    <section id="developer" class="page sp-scroll" hidden>
+      <h2>Install from a link</h2>
+      <p class="sp-muted">For testing your own plugin. Run <code>spk pack</code>, host the .zip (for example
+        with <code>python -m http.server</code> on your computer), and paste its link. Plugins installed this way
+        did not go through community review.</p>
+      <form id="url-form" class="sp-row">
+        <input id="url" class="sp-input" placeholder="http://192.168.1.20:8000/my.plugin-1.0.0.zip" autocomplete="off">
+        <button class="sp-button sp-primary">Install</button>
+      </form>
+    </section>
+  </div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sp-card sheet-card">
+      <div class="sp-row"><img id="sheet-icon" class="icon" alt=""><div class="sp-grow"><h2 id="sheet-title"></h2><div id="sheet-sub" class="sp-muted"></div></div></div>
+      <div id="sheet-body"></div>
+      <div class="sp-row actions">
+        <span class="sp-grow"></span>
+        <button id="sheet-cancel" class="sp-button">Cancel</button>
+        <button id="sheet-ok" class="sp-button sp-primary">Install</button>
+      </div>
+    </div>
+  </div>
+  <script src="permissions.js"></script>
+  <script src="browser.js"></script>
+</body>
+</html>

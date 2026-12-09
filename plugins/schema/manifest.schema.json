@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/kurox313/quest3s-mixed-reality-android-thing/main/plugins/schema/manifest.schema.json",
+  "title": "Spatial launcher plugin manifest (manifestVersion 1)",
+  "description": "Editor help only. The authoritative rules are in docs/plugins/manifest.md and are enforced by `rtp validate` and by the launcher.",
+  "type": "object",
+  "required": ["manifestVersion", "id", "name", "version", "contributes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "manifestVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "description": "Reverse-domain id, lowercase letters and digits only, at least two dot-separated parts, max 63 characters. Example: io.github.yourname.pomodoro",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)+$",
+      "maxLength": 63
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$" },
+    "description": { "type": "string", "maxLength": 300 },
+    "author": {
+      "oneOf": [
+        { "type": "string", "maxLength": 80 },
+        {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": { "name": { "type": "string", "maxLength": 80 }, "url": { "type": "string", "pattern": "^https://" } }
+        }
+      ]
+    },
+    "license": { "type": "string", "maxLength": 60 },
+    "homepage": { "type": "string", "pattern": "^https://" },
+    "icon": { "$ref": "#/$defs/path" },
+    "minHostVersion": { "type": "string" },
+    "permissions": { "$ref": "#/$defs/permissionList" },
+    "optionalPermissions": { "$ref": "#/$defs/permissionList" },
+    "background": { "$ref": "#/$defs/htmlPath" },
+    "contributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "widgets": { "type": "array", "items": { "$ref": "#/$defs/view" } },
+        "panels": { "type": "array", "items": { "$ref": "#/$defs/view" } },
+        "themes": { "type": "array", "items": { "$ref": "#/$defs/theme" } },
+        "environments": { "type": "array", "items": { "$ref": "#/$defs/environment" } },
+        "palmActions": { "type": "array", "items": { "$ref": "#/$defs/palmAction" } }
+      }
+    }
+  },
+  "$defs": {
+    "path": {
+      "type": "string",
+      "description": "Path inside the plugin folder, using forward slashes, no leading slash and no '..'.",
+      "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\)[A-Za-z0-9._/-]+$"
+    },
+    "htmlPath": { "allOf": [{ "$ref": "#/$defs/path" }, { "pattern": "\\.html?$" }] },
+    "contribId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+    "permission": {
+      "type": "string",
+      "pattern": "^(notifications|clipboard\\.write|media\\.control|apps|network:(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+)$"
+    },
+    "permissionList": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/permission" } },
+    "size": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "description": "Meters in the room. 0.1 to 3.",
+      "properties": {
+        "width": { "type": "number", "minimum": 0.1, "maximum": 3 },
+        "height": { "type": "number", "minimum": 0.1, "maximum": 3 }
+      }
+    },
+    "view": {
+      "type": "object",
+      "required": ["id", "name", "entry", "size"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/contribId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 200 },
+        "entry": { "$ref": "#/$defs/htmlPath" },
+        "size": { "$ref": "#/$defs/size" },
+        "minSize": { "$ref": "#/$defs/size" },
+        "maxSize": { "$ref": "#/$defs/size" },
+        "resizable": { "type": "boolean", "default": true },
+        "placement": { "enum": ["float", "wall", "table"], "default": "float" },
+        "transparent": { "type": "boolean", "default": false, "description": "Draw without the launcher's glass backing." }
+      }
+    },
+    "color": { "type": "string", "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}|rgba?\\([0-9., %]+\\))$" },
+    "theme": {
+      "type": "object",
+      "required": ["id", "name", "tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/contribId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "mode": { "enum": ["dark", "light"], "default": "dark" },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "background": { "$ref": "#/$defs/color" },
+            "surface": { "$ref": "#/$defs/color" },
+            "surfaceStrong": { "$ref": "#/$defs/color" },
+            "text": { "$ref": "#/$defs/color" },
+            "textMuted": { "$ref": "#/$defs/color" },
+            "accent": { "$ref": "#/$defs/color" },
+            "accentText": { "$ref": "#/$defs/color" },
+            "danger": { "$ref": "#/$defs/color" },
+            "radius": { "type": "string", "pattern": "^[0-9]{1,3}px$" },
+            "font": { "type": "string", "pattern": "^[A-Za-z0-9 ,'\"-]{1,100}$" }
+          }
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/contribId" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "skybox": { "allOf": [{ "$ref": "#/$defs/path" }, { "pattern": "\\.(jpg|jpeg|png|webp)$" }] },
+        "model": { "allOf": [{ "$ref": "#/$defs/path" }, { "pattern": "\\.glb$" }] },
+        "ambientSound": { "allOf": [{ "$ref": "#/$defs/path" }, { "pattern": "\\.(ogg|mp3)$" }] },
+        "tint": { "type": "string", "pattern": "^#[0-9a-fA-F]{8}$" },
+        "passthrough": { "type": "number", "minimum": 0, "maximum": 1, "default": 1 }
+      }
+    },
+    "palmAction": {
+      "type": "object",
+      "required": ["id", "label"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/contribId" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "icon": { "$ref": "#/$defs/path" },
+        "opens": { "$ref": "#/$defs/contribId" },
+        "command": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "id": "launcher.themes",
+  "name": "Extra themes",
+  "version": "1.0.0",
+  "description": "Four looks for every panel and widget. Themes are plain JSON: see this manifest to make your own.",
+  "author": "Launcher team",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.png",
+  "contributes": {
+    "themes": [
+      { "id": "midnight", "name": "Midnight", "mode": "dark", "tokens": {
+        "background": "rgba(10, 14, 30, 0.7)", "surface": "rgba(120, 140, 255, 0.10)", "surfaceStrong": "rgba(120, 140, 255, 0.22)",
+        "text": "#e8ebff", "textMuted": "rgba(232, 235, 255, 0.6)", "accent": "#8c9eff", "accentText": "#0a0e1e" } },
+      { "id": "frost", "name": "Frost", "mode": "light", "tokens": {
+        "background": "rgba(240, 246, 255, 0.72)", "surface": "rgba(30, 60, 120, 0.06)", "surfaceStrong": "rgba(30, 60, 120, 0.12)",
+        "text": "#0f1b33", "textMuted": "rgba(15, 27, 51, 0.6)", "accent": "#2f7ef5", "accentText": "#ffffff" } },
+      { "id": "sunset", "name": "Sunset", "mode": "dark", "tokens": {
+        "background": "rgba(48, 18, 30, 0.62)", "surface": "rgba(255, 160, 120, 0.10)", "surfaceStrong": "rgba(255, 160, 120, 0.22)",
+        "text": "#fff1e8", "textMuted": "rgba(255, 241, 232, 0.62)", "accent": "#ff8a5c", "accentText": "#2a0f14", "radius": "36px" } },
+      { "id": "contrast", "name": "High contrast", "mode": "dark", "tokens": {
+        "background": "rgba(0, 0, 0, 0.92)", "surface": "rgba(255, 255, 255, 0.14)", "surfaceStrong": "rgba(255, 255, 255, 0.32)",
+        "text": "#ffffff", "textMuted": "#d0d0d0", "accent": "#ffd400", "accentText": "#000000", "danger": "#ff5c5c", "radius": "16px" } }
+    ]
+  }
+}
