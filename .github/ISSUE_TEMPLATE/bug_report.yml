@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in Roomtop does not work the way it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open a website from Home
+        2. Grab the window and move it to the wall
+        3. ...
+  - type: dropdown
+    id: headset
+    attributes:
+      label: Headset
+      options: [Quest 3S, Quest 3, Quest Pro, Quest 2, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: Hands or controllers?
+      options: [Hands, Controllers, Both]
+  - type: input
+    id: os
+    attributes:
+      label: Horizon OS version
+      description: Settings > System > About
+  - type: input
+    id: version
+    attributes:
+      label: Roomtop version
+      description: Settings > About inside Roomtop
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (optional)
+      description: Output of `adb logcat -s Roomtop` while it happens
+      render: text
