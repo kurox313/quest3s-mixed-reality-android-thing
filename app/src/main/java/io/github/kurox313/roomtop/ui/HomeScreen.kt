@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import io.github.kurox313.roomtop.Roomtop
 import io.github.kurox313.roomtop.apps.InstalledApp
 import io.github.kurox313.roomtop.data.Favorite
+import io.github.kurox313.roomtop.plugins.LauncherExtensions
 import io.github.kurox313.roomtop.spatial.RoomAnchors
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -62,7 +64,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private enum class HomeTab(val label: String) { APPS("Apps"), WEBSITES("Websites") }
+private enum class HomeTab(val label: String) { APPS("Apps"), WEBSITES("Websites"), WIDGETS("Widgets") }
 
 @Composable
 fun HomeScreen(roomtop: Roomtop, windowId: () -> String) {
@@ -94,7 +96,11 @@ fun HomeScreen(roomtop: Roomtop, windowId: () -> String) {
                 RoomtopTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = if (tab == HomeTab.APPS) "Search apps" else "Search or type a website",
+                    placeholder = when (tab) {
+                        HomeTab.APPS -> "Search apps"
+                        HomeTab.WEBSITES -> "Search or type a website"
+                        HomeTab.WIDGETS -> "Search widgets"
+                    },
                     keyboard = roomtop.keyboard,
                     windowId = windowId(),
                     modifier = Modifier.weight(1f),
@@ -110,6 +116,7 @@ fun HomeScreen(roomtop: Roomtop, windowId: () -> String) {
             when (tab) {
                 HomeTab.APPS -> AppGrid(roomtop, apps, query, settings.pinnedApps, settings.hiddenApps)
                 HomeTab.WEBSITES -> WebsiteGrid(roomtop, settings.favorites, query)
+                HomeTab.WIDGETS -> WidgetGrid(query)
             }
         }
     }
@@ -280,6 +287,43 @@ private fun WebsiteGrid(roomtop: Roomtop, favorites: List<Favorite>, query: Stri
         }
     }
     if (adding) AddWebsiteDialog(roomtop) { adding = false }
+}
+
+@Composable
+private fun WidgetGrid(query: String) {
+    val widgets by LauncherExtensions.widgets.collectAsState()
+    val browse by LauncherExtensions.browse.collectAsState()
+    val shown = widgets.filter { query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) }
+    if (shown.isEmpty() && browse == null) {
+        Text(
+            if (widgets.isEmpty()) "No widgets yet. Plugins add them here." else "No widgets match \"$query\"",
+            color = Color(0xCCFFFFFF), fontSize = 18.sp,
+        )
+        return
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(132.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        items(shown, key = { it.id }) { widget ->
+            val icon by produceState<ImageBitmap?>(initialValue = null, widget.id) {
+                value = withContext(Dispatchers.IO) { runCatching { widget.icon?.invoke()?.asImageBitmap() }.getOrNull() }
+            }
+            Tile(label = widget.title, badge = null, pinned = false, onClick = widget.onAdd, onLongClick = {}) {
+                val bmp = icon
+                if (bmp != null) Image(bmp, contentDescription = null, modifier = Modifier.size(64.dp)) else LetterIcon(widget.title)
+            }
+        }
+        browse?.let { open ->
+            item(key = "browse") {
+                Tile(label = "Get plugins", badge = null, pinned = false, onClick = open, onLongClick = {}) {
+                    Icon(Icons.Filled.Extension, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+                }
+            }
+        }
+    }
 }
 
 @Composable

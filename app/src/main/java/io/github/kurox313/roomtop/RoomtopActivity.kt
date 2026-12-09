@@ -30,6 +30,7 @@ import io.github.kurox313.roomtop.panels.PanelHandle
 import io.github.kurox313.roomtop.panels.PanelKinds
 import io.github.kurox313.roomtop.panels.PanelManager
 import io.github.kurox313.roomtop.panels.PanelSpec
+import io.github.kurox313.roomtop.plugins.LauncherExtensions
 import io.github.kurox313.roomtop.plugins.PluginBridge
 import io.github.kurox313.roomtop.spatial.RoomAnchors
 import io.github.kurox313.roomtop.spatial.SpatialMath
@@ -116,6 +117,9 @@ class RoomtopActivity : AppSystemActivity(), Roomtop.Actions {
             }
         }
         scope.launch {
+            LauncherExtensions.roomMood.collect { applyPassthroughLook() }
+        }
+        scope.launch {
             settings.flow.map { it.refreshRate }.distinctUntilChanged().collect { applyRefreshRate(it) }
         }
     }
@@ -127,6 +131,7 @@ class RoomtopActivity : AppSystemActivity(), Roomtop.Actions {
         scene.setReferenceSpace(ReferenceSpace.LOCAL_FLOOR)
         scene.setLightingEnvironment(Vector3(2.5f), Vector3(1.8f), Vector3(-1f, -3f, -1f), 0.3f)
         applyRefreshRate(settings.value.refreshRate)
+        applyPassthroughLook()
 
         systemManager.registerSystem(RoomtopSystem { now ->
             panels.tick(now)
@@ -245,8 +250,8 @@ class RoomtopActivity : AppSystemActivity(), Roomtop.Actions {
             PanelSpec(
                 kind = PanelKinds.PALM_MENU,
                 title = "Menu",
-                widthMeters = 0.42f,
-                heightMeters = 0.15f,
+                widthMeters = 0.56f,
+                heightMeters = 0.17f,
                 persistent = false,
                 movable = false,
                 resizable = false,
@@ -263,24 +268,44 @@ class RoomtopActivity : AppSystemActivity(), Roomtop.Actions {
         Pose(Vector3(0f, 1.6f, 0f))
     }
 
-    private val identityLut by lazy { dimLut(0f) }
+    private var cinemaDim = 0f
 
-    /** Dims the real room behind cinema mode by darkening the passthrough feed. */
+    /** Cinema mode dims the room; otherwise a plugin's room mood (if any) applies. */
     private fun setPassthroughDim(amount: Float) {
+        cinemaDim = amount
+        applyPassthroughLook()
+    }
+
+    private fun applyPassthroughLook() {
         if (!sceneReady) return
+        val mood = LauncherExtensions.roomMood.value
+        val lut = when {
+            cinemaDim > 0f -> passthroughLut(1f - cinemaDim, 0, 0f)
+            mood != null -> passthroughLut(
+                mood.passthroughLevel,
+                mood.tintArgb,
+                android.graphics.Color.alpha(mood.tintArgb) / 255f,
+            )
+            else -> passthroughLut(1f, 0, 0f)
+        }
         try {
-            scene.setPassthroughLUT(if (amount <= 0f) identityLut else dimLut(amount))
+            scene.setPassthroughLUT(lut)
         } catch (e: Throwable) {
-            Log.w(TAG, "Passthrough dimming is not available", e)
+            Log.w(TAG, "Passthrough color change is not available", e)
         }
     }
 
-    private fun dimLut(amount: Float): Lut {
-        val keep = (1f - amount.coerceIn(0f, 0.95f))
+    /** Each passthrough color is scaled by [level] and then blended toward [tint] by [tintAmount]. */
+    private fun passthroughLut(level: Float, tint: Int, tintAmount: Float): Lut {
+        val keep = level.coerceIn(0.05f, 1f)
+        val mix = tintAmount.coerceIn(0f, 1f)
+        val tr = android.graphics.Color.red(tint)
+        val tg = android.graphics.Color.green(tint)
+        val tb = android.graphics.Color.blue(tint)
         val lut = Lut(LUT_SIZE)
+        fun v(i: Int, t: Int) = ((i * 255f / (LUT_SIZE - 1) * keep) * (1f - mix) + t * mix).toInt().coerceIn(0, 255)
         for (r in 0 until LUT_SIZE) for (g in 0 until LUT_SIZE) for (b in 0 until LUT_SIZE) {
-            fun v(i: Int) = (i * 255f / (LUT_SIZE - 1) * keep).toInt().coerceIn(0, 255)
-            lut.setMapping(r, g, b, v(r), v(g), v(b))
+            lut.setMapping(r, g, b, v(r, tr), v(g, tg), v(b, tb))
         }
         return lut
     }
