@@ -19,6 +19,7 @@ import com.meta.spatial.toolkit.DpPerMeterDisplayOptions
 import com.meta.spatial.toolkit.Grabbable
 import com.meta.spatial.toolkit.GrabbableType
 import com.meta.spatial.toolkit.Panel
+import com.meta.spatial.toolkit.PanelDimensions
 import com.meta.spatial.toolkit.QuadShapeOptions
 import com.meta.spatial.toolkit.Scale
 import com.meta.spatial.toolkit.Transform
@@ -123,7 +124,7 @@ class PanelManager(
         val h = inst?.heightMeters ?: 0.7f
         return UIPanelSettings(
             shape = QuadShapeOptions(w, h),
-            display = DpPerMeterDisplayOptions(),
+            display = DpPerMeterDisplayOptions(DP_PER_METER),
         )
     }
 
@@ -269,6 +270,17 @@ class PanelManager(
         markDirty()
     }
 
+    override fun resizePanel(id: String, widthMeters: Float, heightMeters: Float): Boolean {
+        val inst = instances[id] ?: return false
+        val w = widthMeters.coerceIn(MIN_SIZE, MAX_SIZE)
+        val h = heightMeters.coerceIn(MIN_SIZE * 0.6f, MAX_SIZE * 0.75f)
+        inst.widthMeters = w
+        inst.heightMeters = h
+        inst.entity.setComponent(PanelDimensions(Vector2(w, h)))
+        markDirty()
+        return true
+    }
+
     fun find(id: String): Instance? = instances[id]
     fun findByKind(kind: String): List<Instance> = instances.values.filter { it.spec.kind == kind }
 
@@ -384,7 +396,9 @@ class PanelManager(
     }
 
     private fun readSize(inst: Instance) {
-        val dims = inst.entity.tryGetComponent<IsdkPanelDimensions>()?.dimensions ?: return
+        val dims = inst.entity.tryGetComponent<IsdkPanelDimensions>()?.dimensions
+            ?: inst.entity.tryGetComponent<PanelDimensions>()?.dimensions
+            ?: return
         if (dims.x <= 0f || dims.y <= 0f) return
         if (kotlin.math.abs(dims.x - inst.widthMeters) > 0.005f || kotlin.math.abs(dims.y - inst.heightMeters) > 0.005f) {
             inst.widthMeters = dims.x

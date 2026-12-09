@@ -20,6 +20,9 @@ interface PanelHost {
     /** Moves a window back in front of you. */
     fun recallPanel(id: String)
 
+    /** Changes a window's size in meters. Content is laid out again at [DP_PER_METER]. Returns false if the window is gone. */
+    fun resizePanel(id: String, widthMeters: Float, heightMeters: Float): Boolean
+
     /** Windows currently open, for window lists and plugins that need to know. */
     val openPanels: StateFlow<List<PanelHandle>>
 
@@ -30,6 +33,12 @@ interface PanelHost {
      */
     fun registerContent(kind: String, factory: PanelContentFactory)
 }
+
+/**
+ * Window content is laid out at this many dp per meter, so a 1.0 m wide window is 1000 dp wide.
+ * This is a promise to plugin authors; do not change it without a migration.
+ */
+const val DP_PER_METER = 1000f
 
 /** Builds the Android View shown inside a window. Called on the main thread. */
 fun interface PanelContentFactory {
